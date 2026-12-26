@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Store Menu</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; background: #f4f4f9; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        input { padding: 8px; margin: 5px 0; width: 42%; }
+        button { padding: 8px 12px; cursor: pointer; background: #4CAF50; color: white; border: none; border-radius: 5px; }
+        .del-btn { background: #e74c3c; margin-left: 10px; }
+        li { margin: 10px 0; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Simple Store Menu</h2>
+        <input id="name" placeholder="Item name (e.g. coffee)">
+        <input id="price" type="number" placeholder="Price">
+        <button onclick="addItem()">Add</button>
+        <ul id="menu-list"></ul>
+    </div>
+
+    <script>
+        async function loadMenu() {
+            const res = await fetch("/menu");
+            const data = await res.json();
+            const list = document.getElementById("menu-list");
+            list.innerHTML = "";
+
+            for (const [name, price] of Object.entries(data)) {
+                list.innerHTML += `<li>
+                    ${name} - $${price}
+                    <button class="del-btn" onclick="deleteItem('${name}')">Delete</button>
+                </li>`;
+            }
+        }
+
+        async function addItem() {
+            const name = document.getElementById("name").value;
+            const price = Number(document.getElementById("price").value);
+            if (!name || !price) return;
+
+            await fetch("/menu", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, price })
+            });
+            loadMenu();
+        }
+
+        async function deleteItem(name) {
+            await fetch(`/menu/${name}`, { method: "DELETE" });
+            loadMenu();
+        }
+
+        loadMenu();
+    </script>
+</body>
+</html>
